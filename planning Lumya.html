@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planning</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planning">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8b0f2f">
+<style>
+:root{--bg:#fdf3f1;--fg:#3a0a16;--main:#8b0f2f;--card:#fff;--line:#e3c9cf;--fb:#1b3a8a;--fbl:#e6f0fb;--ig:#d81b60;--igl:#fde6ec;--tt:#0f9a94;--ttl:#e0f5f3;--tp:#f07a1a;--tpl:#fdeedf;--ok:#16a34a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d0d12;--fg:#f8e8eb;--main:#ff7d9c;--card:#2a141b;--line:#4a2a33;--fb:#8fb0ff;--fbl:#16233f;--ig:#ff6b9a;--igl:#3a1624;--tt:#3fd1c9;--ttl:#10302f;--tp:#ffa04d;--tpl:#3a2412;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#1d0d12;--fg:#f8e8eb;--main:#ff7d9c;--card:#2a141b;--line:#4a2a33;--fb:#8fb0ff;--fbl:#16233f;--ig:#ff6b9a;--igl:#3a1624;--tt:#3fd1c9;--ttl:#10302f;--tp:#ffa04d;--tpl:#3a2412;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:14px 14px 8px;text-align:center}
+h1{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--main);font-size:22px;letter-spacing:.5px}
+.sub{font-size:13px;margin:6px 0}
+.mois{font-family:Georgia,serif;font-style:italic;font-size:17px;color:var(--main)}
+.mois input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1.5px solid var(--main);width:130px;text-align:center;outline:none;border-radius:0}
+.bar{margin:8px 14px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.stat{font-size:13px;text-align:center;margin:4px 0 8px}
+.wrap{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 170px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+table{border-collapse:separate;border-spacing:0}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center}
+.lab{position:sticky;left:0;z-index:2;background:var(--card);min-width:128px;max-width:128px;text-align:left;padding:4px 6px;font-size:12px;font-weight:600;line-height:1.2;border-right:2px solid var(--main)}
+thead th{position:sticky;top:0;z-index:3;background:var(--main);color:#fff;font-size:13px;min-width:40px;height:34px}
+thead th.lab{z-index:4;background:var(--main);color:#fff}
+tr.sec .lab{color:#fff;font-weight:700;font-size:13px}
+tr.sec td{height:6px}
+.cell{width:40px;height:40px;display:block;border:0;background:transparent;cursor:pointer;position:relative;padding:0;font:inherit}
+.cell::after{content:"";position:absolute;inset:6px;border:2px solid var(--c);border-radius:6px;transition:background .15s}
+.cell.on::after{background:var(--c)}
+.cell.on::before{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;z-index:1}
+.stack{display:flex;flex-direction:column}
+.stack .cell{height:30px}
+.stack .cell::after{inset:4px 9px}
+.stack .cell.on::before{font-size:13px}
+.t{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;margin-right:4px}
+.fb{--c:var(--fb)}.ig{--c:var(--ig)}.tt{--c:var(--tt)}.tp{--c:var(--tp)}
+tr.fb .lab,tr.fb td{background:var(--fbl)}tr.ig .lab,tr.ig td{background:var(--igl)}tr.tt .lab,tr.tt td{background:var(--ttl)}tr.tp .lab,tr.tp td{background:var(--tpl)}
+tr.sec.fb .lab{background:var(--fb)}tr.sec.ig .lab{background:var(--ig)}tr.sec.tt .lab{background:var(--tt)}tr.sec.tp .lab{background:var(--tp)}
+tr.sec td{background:transparent}
+.foot{display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;flex-wrap:wrap}
+.foot b{font-family:Georgia,serif;font-style:italic;color:var(--main);font-size:17px}
+button.reset{font:inherit;font-size:13px;border:1.5px solid var(--main);background:transparent;color:var(--main);border-radius:20px;padding:7px 14px}
+button.reset.arm{background:var(--main);color:#fff}
+.hint{font-size:12px;opacity:.75;text-align:center;padding:0 14px}
+</style>
+</head>
+<body>
+<header>
+<h1>PLANNING DE PROGRAMMATION</h1>
+<div class="mois">Du 1<sup>er</sup> au 31 <input id="mois" placeholder="mois…" maxlength="20" aria-label="Mois"></div>
+<div class="sub">Coche chaque case quand le contenu est programmé.</div>
+</header>
+<div class="bar"><i id="pb"></i></div>
+<div class="stat" id="stat"></div>
+<div class="wrap"><table id="tb"></table></div>
+<div class="hint">Fais glisser le tableau vers la droite pour voir tous les jours.</div>
+<div class="foot"><b>15 publications par jour</b><button class="reset" id="rs">Tout effacer</button></div>
+<script>
+var KEY="planning-prog-v1";
+var S={checks:{},mois:""};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.checks)S=p;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var groups=[
+{k:"fb",title:"FACEBOOK – Publications",rows:[["08h08","Post écrit / Retour"],["10h10","Avant / Après"],["12h12","Colorblock"],["14h14","Astuce du jour minceur"],["17h17","Post recrutement"],["19h19","Post débat"]]},
+{k:"ig",title:"INSTAGRAM – Réels",rows:[["06h30","Réel recette"],["12h10","Réel conseil / retour / méthode"],["19h10","Réel humour / lifestyle / autre"]]},
+{k:"tt",title:"TIKTOK – Brouillons recrutement",stack:true,rows:[["","Minimum 3 brouillons recrutement par jour"]]},
+{k:"tp",title:"TIKTOK – Brouillons perte de poids",stack:true,rows:[["","Minimum 3 brouillons perte de poids par jour"]]}
+];
+var h='<thead><tr><th class="lab">Contenus</th>';
+for(var d=1;d<=31;d++)h+='<th>'+d+'</th>';
+h+='</tr></thead><tbody>';
+var total=0;
+groups.forEach(function(g){
+ h+='<tr class="sec '+g.k+'"><td class="lab" colspan="1">'+g.title+'</td>'+'<td colspan="31"></td></tr>';
+ g.rows.forEach(function(r,ri){
+  h+='<tr class="'+g.k+'"><td class="lab">'+(r[0]?'<span class="t" style="--c:var(--'+(g.k==="fb"?"fb":"ig")+')">'+r[0]+'</span>':'')+r[1]+'</td>';
+  for(var d=1;d<=31;d++){
+   if(g.stack){
+    h+='<td class="'+g.k+'"><div class="stack">';
+    for(var s=1;s<=3;s++){var id=g.k+"-"+d+"-"+s;total++;h+='<button class="cell '+g.k+(S.checks[id]?' on':'')+'" data-id="'+id+'" aria-label="Jour '+d+' brouillon '+s+'"></button>';}
+    h+='</div></td>';
+   }else{
+    var id2=g.k+"-"+ri+"-"+d;total++;
+    h+='<td><button class="cell '+g.k+(S.checks[id2]?' on':'')+'" data-id="'+id2+'" aria-label="Jour '+d+' '+r[1]+'"></button></td>';
+   }
+  }
+  h+='</tr>';
+ });
+});
+h+='</tbody>';
+document.getElementById("tb").innerHTML=h;
+function upd(){
+ var n=Object.keys(S.checks).filter(function(k){return S.checks[k];}).length;
+ document.getElementById("stat").textContent=n+" / "+total+" cases cochées";
+ document.getElementById("pb").style.width=(n/total*100)+"%";
+}
+document.getElementById("tb").addEventListener("click",function(e){
+ var b=e.target.closest(".cell");if(!b)return;
+ var id=b.getAttribute("data-id");
+ if(S.checks[id]){delete S.checks[id];b.classList.remove("on");}else{S.checks[id]=1;b.classList.add("on");}
+ save();upd();
+});
+var m=document.getElementById("mois");m.value=S.mois||"";
+m.addEventListener("input",function(){S.mois=m.value;save();});
+var rs=document.getElementById("rs"),armed=false,tm;
+rs.addEventListener("click",function(){
+ if(!armed){armed=true;rs.textContent="Appuie encore pour confirmer";rs.classList.add("arm");tm=setTimeout(function(){armed=false;rs.textContent="Tout effacer";rs.classList.remove("arm");},3500);return;}
+ clearTimeout(tm);armed=false;rs.textContent="Tout effacer";rs.classList.remove("arm");
+ S.checks={};save();
+ document.querySelectorAll(".cell.on").forEach(function(c){c.classList.remove("on");});
+ upd();
+});
+upd();
+</script>
+</body>
+</html>
